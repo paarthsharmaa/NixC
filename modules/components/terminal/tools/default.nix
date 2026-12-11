@@ -4,12 +4,14 @@
       bat
       bluetui
       btop
+      dix
       eza
       fastfetch
       fd
       fzf
       lazydocker
       lazygit
+      rom
       rg
       wlctl
       yazi
