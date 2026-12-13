@@ -34,6 +34,10 @@
         programs.hyprlock.enable =
           true;
 
+        environment.systemPackages = [pkgs.hyprpicker];
+
+        fonts.packages = [pkgs.noto-fonts-color-emoji];
+
         environment.etc."xdg/hypr/nixc".source =
           ./config;
 

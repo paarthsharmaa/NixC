@@ -37,6 +37,12 @@ return {
     screenshot =
         "screenshot-region",
 
+    colorPicker =
+        "uwsm app -t service -- hyprpicker -a -f hex",
+
+    emoji =
+        "qs ipc call island emoji",
+
     -- Quickshell's clipboard sheet; fuzzel picker if quickshell is down.
     clipboard =
         "qs ipc call island clipboard "

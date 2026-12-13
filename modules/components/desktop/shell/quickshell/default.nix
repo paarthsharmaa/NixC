@@ -18,11 +18,16 @@
         motion.duration = 260; # ms
       };
 
+      emojiCatalog = pkgs.runCommand "emoji-catalog.json" {nativeBuildInputs = [pkgs.python3];} ''
+        python3 ${./emoji-catalog.py} ${pkgs.unicode-emoji}/share/unicode/emoji/emoji-test.txt > $out
+      '';
+
       # ./config plus the generated defaults.json, as one store path.
       configDir = pkgs.runCommand "quickshell-config" {} ''
         cp -r ${./config} $out
         chmod u+w $out
         cp ${pkgs.writeText "defaults.json" (builtins.toJSON defaults)} $out/defaults.json
+        cp ${emojiCatalog} $out/emoji.json
       '';
     in {
       environment.etc."xdg/quickshell".source = configDir;
@@ -87,6 +92,7 @@
           self'.packages.theme-apply
           self'.packages.swaync
           self'.packages.clipboard-helper
+          pkgs.wl-clipboard
 
           # Apps launched from the launcher. `uwsm app` checks that a
           # desktop entry's Exec (e.g. `dolphin`) exists in *its* PATH,

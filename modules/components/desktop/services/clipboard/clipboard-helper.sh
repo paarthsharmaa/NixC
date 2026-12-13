@@ -129,8 +129,12 @@ preview() {
 }
 
 copy() {
-  local raw="$cache/copy.raw"
-  cliphist decode "$1" >"$raw"
+  local raw
+  raw=$(mktemp "$cache/copy.XXXXXX")
+  if ! cliphist decode "$1" >"$raw"; then
+    rm -f "$raw"
+    return 1
+  fi
   # Files go back as a URI list, so pasting into a file manager pastes files.
   if is_uri_list "$raw"; then
     wl-copy --type text/uri-list <"$raw"

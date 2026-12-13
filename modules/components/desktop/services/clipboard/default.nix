@@ -8,6 +8,7 @@
       environment.systemPackages = [
         pkgs.wl-clipboard
         pkgs.cliphist
+        pkgs.wl-clip-persist
         pkgs.fuzzel
         # Fallback picker (fuzzel) when quickshell isn't running.
         self'.packages.clipboard-picker
@@ -15,6 +16,19 @@
       ];
 
       systemd.user.services = {
+        clip-persist = {
+          description = "Keep the regular Wayland clipboard available";
+
+          wantedBy = ["graphical-session.target"];
+          after = ["graphical-session.target"];
+          partOf = ["graphical-session.target"];
+
+          serviceConfig = {
+            ExecStart = "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular";
+            Restart = "on-failure";
+          };
+        };
+
         cliphist-text = {
           description = "Store text clipboard history";
 
@@ -55,10 +69,9 @@
       ];
 
       text = ''
-        cliphist list \
-          | fuzzel --dmenu --with-nth 2 --prompt "Clipboard > " \
-          | cliphist decode \
-          | wl-copy
+        selection=$(cliphist list | fuzzel --dmenu --with-nth 2 --prompt "Clipboard > ") || exit 0
+        [ -n "$selection" ] || exit 0
+        printf '%s\n' "$selection" | cliphist decode | wl-copy
       '';
     };
 

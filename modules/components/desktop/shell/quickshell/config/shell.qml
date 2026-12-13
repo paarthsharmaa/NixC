@@ -104,11 +104,13 @@ ShellRoot {
         if (root.panel !== "") {
             root.osdVisible = false
             clipboardPanel.open = false
+            emojiPanel.open = false
         }
     }
 
     // Bottom sheet, separate from the pill (ClipboardPanel.qml).
     ClipboardPanel { id: clipboardPanel }
+    EmojiPanel { id: emojiPanel }
 
     IpcHandler {
         target: "island"
@@ -125,11 +127,20 @@ ShellRoot {
         function visualizer():    void { root.toggle("visualizer")    }
         function clipboard():     void {
             root.panel = ""
+            emojiPanel.open = false
             clipboardPanel.open = !clipboardPanel.open
+        }
+
+        function emoji(): void {
+            root.panel = ""
+            clipboardPanel.open = false
+            emojiPanel.open = !emojiPanel.open
         }
 
         function close(): void {
             root.panel = ""
+            clipboardPanel.open = false
+            emojiPanel.open = false
         }
 
         function volumeOsd(): void {

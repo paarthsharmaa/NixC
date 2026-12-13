@@ -50,3 +50,14 @@ hl.layer_rule({
 
     animation = "slide bottom",
 })
+
+hl.layer_rule({
+    name =
+        "emoji-slide",
+
+    match = {
+        namespace = "^quickshell:emoji$",
+    },
+
+    animation = "slide bottom",
+})

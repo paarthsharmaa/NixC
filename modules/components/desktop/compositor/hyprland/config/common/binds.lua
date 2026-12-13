@@ -64,6 +64,18 @@ hl.bind(
 )
 
 hl.bind(
+    mod .. " + period",
+    exec(programs.emoji),
+    { description = "Open emoji picker" }
+)
+
+hl.bind(
+    mod .. " + SHIFT + C",
+    exec(programs.colorPicker),
+    { description = "Pick a screen color" }
+)
+
+hl.bind(
     "Print",
     exec(programs.screenshot),
     { description = "Capture screen region" }
