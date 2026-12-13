@@ -75,11 +75,9 @@ hl.bind(
     { description = "Pick a screen color" }
 )
 
-hl.bind(
-    "Print",
-    exec(programs.screenshot),
-    { description = "Capture screen region" }
-)
+for _, key in ipairs({ "Print", mod .. " + SHIFT + S" }) do
+    hl.bind(key, exec(programs.screenshot), { description = "Capture screen region" })
+end
 
 -- Session operations.
 
@@ -170,104 +168,75 @@ hl.bind(
 -- This means volume, brightness and media controls
 -- continue working even when Quickshell is not running.
 
-hl.bind(
+local function bindControl(hardwareKey, shortcut, description, command, repeating)
+    for _, key in ipairs({ hardwareKey, mod .. " + ALT + " .. shortcut }) do
+        hl.bind(key, exec(command), {
+            description = description,
+            locked = true,
+            repeating = repeating == true,
+        })
+    end
+end
+
+bindControl(
     "XF86AudioRaiseVolume",
-    exec(
-        "wpctl set-volume -l 1.0 "
+    "U",
+    "Raise volume",
+    "wpctl set-volume -l 1.0 "
         .. "@DEFAULT_AUDIO_SINK@ 5%+; "
         .. "qs ipc call island volumeOsd "
-        .. ">/dev/null 2>&1 || true"
-    ),
-    {
-        locked = true,
-        repeating = true,
-    }
+        .. ">/dev/null 2>&1 || true",
+    true
 )
 
-hl.bind(
+bindControl(
     "XF86AudioLowerVolume",
-    exec(
-        "wpctl set-volume "
+    "J",
+    "Lower volume",
+    "wpctl set-volume "
         .. "@DEFAULT_AUDIO_SINK@ 5%-; "
         .. "qs ipc call island volumeOsd "
-        .. ">/dev/null 2>&1 || true"
-    ),
-    {
-        locked = true,
-        repeating = true,
-    }
+        .. ">/dev/null 2>&1 || true",
+    true
 )
 
-hl.bind(
+bindControl(
     "XF86AudioMute",
-    exec(
-        "wpctl set-mute "
+    "M",
+    "Toggle speaker mute",
+    "wpctl set-mute "
         .. "@DEFAULT_AUDIO_SINK@ toggle; "
         .. "qs ipc call island volumeOsd "
         .. ">/dev/null 2>&1 || true"
-    ),
-    {
-        locked = true,
-    }
 )
 
-hl.bind(
+bindControl(
     "XF86AudioMicMute",
-    exec(
-        "wpctl set-mute "
-        .. "@DEFAULT_AUDIO_SOURCE@ toggle"
-    ),
-    {
-        locked = true,
-    }
+    "SHIFT + M",
+    "Toggle microphone mute",
+    "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
 )
 
-hl.bind(
+bindControl(
     "XF86MonBrightnessUp",
-    exec(
-        "brightnessctl set +5%; "
+    "I",
+    "Raise screen brightness",
+    "brightnessctl set +5%; "
         .. "qs ipc call island brightnessOsd "
-        .. ">/dev/null 2>&1 || true"
-    ),
-    {
-        locked = true,
-        repeating = true,
-    }
+        .. ">/dev/null 2>&1 || true",
+    true
 )
 
-hl.bind(
+bindControl(
     "XF86MonBrightnessDown",
-    exec(
-        "brightnessctl set 5%-; "
+    "K",
+    "Lower screen brightness",
+    "brightnessctl set 5%-; "
         .. "qs ipc call island brightnessOsd "
-        .. ">/dev/null 2>&1 || true"
-    ),
-    {
-        locked = true,
-        repeating = true,
-    }
+        .. ">/dev/null 2>&1 || true",
+    true
 )
 
-hl.bind(
-    "XF86AudioPlay",
-    exec("playerctl play-pause"),
-    {
-        locked = true,
-    }
-)
-
-hl.bind(
-    "XF86AudioNext",
-    exec("playerctl next"),
-    {
-        locked = true,
-    }
-)
-
-hl.bind(
-    "XF86AudioPrev",
-    exec("playerctl previous"),
-    {
-        locked = true,
-    }
-)
+bindControl("XF86AudioPlay", "P", "Play or pause media", "playerctl play-pause")
+bindControl("XF86AudioNext", "period", "Next track", "playerctl next")
+bindControl("XF86AudioPrev", "comma", "Previous track", "playerctl previous")

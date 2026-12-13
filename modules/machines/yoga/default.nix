@@ -9,6 +9,7 @@
       limine
       yogaConfiguration
       yogaHardware
+      inputs.synatudor.nixosModules.default
     ];
   };
 }

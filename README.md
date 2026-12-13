@@ -46,7 +46,16 @@ sudo nixos-rebuild switch --flake .#<host>   # yoga | legion | lazarus
 | `Super + M` | Media panel |
 | `Super + N` | Notification center |
 | `Super + Shift + V` | Clipboard history |
-| `Print` | Region screenshot |
+| `Super + .` | Emoji picker |
+| `Super + Shift + C` | Copy a screen color |
+| `Super + Shift + S` or `Print` | Region screenshot |
+| `Right Ctrl` | Compose (for example, Compose, `'`, `e` → é) |
+| `Super + Alt + U/J` | Raise / lower volume |
+| `Super + Alt + M` | Toggle speaker mute |
+| `Super + Alt + Shift + M` | Toggle mic mute |
+| `Super + Alt + I/K` | Raise / lower brightness |
+| `Super + Alt + P` | Play / pause |
+| `Super + Alt + ,/.` | Previous / next track |
 | `Super + Q` | Close window |
 | `Super + V` | Toggle floating |
 | `Super + H/J/K/L` | Focus left/down/up/right |
@@ -56,4 +65,6 @@ sudo nixos-rebuild switch --flake .#<host>   # yoga | legion | lazarus
 | `Super + Shift + L` | Lock |
 | `Super + Shift + E` | Power menu |
 
-Click the top notch to expand it. Scroll over the workspace dots to switch workspaces. Volume, brightness and media keys work even when locked.
+Click the top notch to expand it. Scroll over the workspace dots to switch workspaces. Volume, brightness and media shortcuts work even when locked, including the dedicated keys where available.
+
+See [XCompose](docs/xcompose.md) for custom sequences and private entries encrypted with age.

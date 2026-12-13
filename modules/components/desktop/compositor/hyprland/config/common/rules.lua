@@ -61,3 +61,16 @@ hl.layer_rule({
 
     animation = "slide bottom",
 })
+
+-- Keep the black screen masks flush with the panel during session changes.
+hl.layer_rule({
+    name =
+        "screen-corners",
+
+    match = {
+        namespace = "^nixc-screen-corner$",
+    },
+
+    no_anim = true,
+    blur = false,
+})

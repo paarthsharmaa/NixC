@@ -16,6 +16,11 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    synatudor.url = "github:lew/nixos-06cb-00be-fingerprint-sensor";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Flake-parts
     flake-parts.url = "github:hercules-ci/flake-parts";

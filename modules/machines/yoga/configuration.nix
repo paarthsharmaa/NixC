@@ -3,6 +3,10 @@
     networking.hostName = "yoga";
     system.stateVersion = "26.05";
 
+    # Verify enrollment on the 06cb:00be reader before adding fingerprint authentication.
+    services.synaptics-tudor-fingerprint.enable = true;
+    services.fprintd.enablePam = false;
+
     # Limine is signed with the sbctl keys enrolled in this machine's firmware
     # (2026-11-05) and its config is hash-locked (docs/roadmap-hardening.md,
     # Phase 4). Keys live in /var/lib/sbctl: back them up.

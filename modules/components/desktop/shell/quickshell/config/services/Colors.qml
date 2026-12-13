@@ -22,6 +22,7 @@ Item {
         JsonAdapter {
             id: adapter
 
+            property string mode: "dark"
             property string background: "#1a1b26"
             property string foreground: "#c0caf5"
 
@@ -49,7 +50,7 @@ Item {
     }
 
     readonly property string background:
-        adapter.background
+        adapter.mode === "dark" ? "#000000" : adapter.background
 
     readonly property string foreground:
         adapter.foreground

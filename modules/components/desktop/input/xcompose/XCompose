@@ -1,0 +1,4 @@
+include "%L"
+
+# Add public Compose sequences here. Use the encrypted include for private ones.
+# <Multi_key> <z> <z> : "example text"

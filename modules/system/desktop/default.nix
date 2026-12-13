@@ -27,6 +27,7 @@
       sddm
 
       hyprland
+      xcompose
       quickshell
       awww
       swaync
