@@ -252,10 +252,11 @@
         gsettings set org.gnome.desktop.interface cursor-theme "${cursor}" || true
         gsettings set org.gnome.desktop.interface cursor-size "${cursorSize}" || true
 
-        # Qt: qt6ct/qt5ct palette + Breeze style + icons; KDE apps (Dolphin)
-        # also read kdeglobals. Apps pick this up on next launch.
+        # KDE apps can load the same palette through kdeglobals or as a
+        # named KColorScheme. Apps pick up the colors on next launch.
         sed "s/@ICON_THEME@/$icons/" "$cache/kdeglobals" > "$cache/kdeglobals.tmp"
         put "$cache/kdeglobals.tmp" "$config/kdeglobals"
+        put "$cache/kdeglobals.tmp" "''${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/Matugen.colors"
         for qt in qt6ct qt5ct; do
           style=Darkly
           [ "$qt" = qt5ct ] && style=Fusion

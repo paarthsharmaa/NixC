@@ -20,6 +20,7 @@ import "services"
 Scope {
     id: root
 
+    required property ShellScreen targetScreen
     property bool open: false
 
     // ── History ───────────────────────────────────────────────────────────
@@ -154,18 +155,25 @@ Scope {
     // Hand keyboard focus back to the window that had it (same reason as
     // Pill.qml's preOpenWindowAddress: hyprwm/Hyprland#8293).
     property string prevWindow: ""
+    property var prevWorkspace: null
 
     onOpenChanged: {
         if (open) {
             root.prevWindow = Hyprland.activeWindow?.address ?? ""
+            root.prevWorkspace = Hyprland.focusedWorkspace
             root.query = ""
             root.previewId = ""
             root.wantedId = ""
             listProc.running = true
         } else if (root.prevWindow !== "") {
             const addr = root.prevWindow
+            const workspace = root.prevWorkspace
             root.prevWindow = ""
-            Qt.callLater(() => Hyprland.dispatch("focuswindow address:" + addr))
+            root.prevWorkspace = null
+            Qt.callLater(() => {
+                if (Hyprland.focusedWorkspace === workspace)
+                    Hyprland.dispatch("focuswindow address:" + addr)
+            })
         }
     }
 
@@ -175,7 +183,7 @@ Scope {
         PanelWindow {
             id: win
 
-            screen: Quickshell.screens[0]
+            screen: root.targetScreen
             anchors.bottom: true
             // Body + the two fillets curving into the bottom edge.
             implicitWidth: 960 + 2 * shape.fillet

@@ -45,6 +45,13 @@
       xdg.mime.defaultApplications = {
         "inode/directory" = "org.kde.dolphin.desktop";
       };
+
+      # KColorSchemeManager looks up a named scheme under color-schemes.
+      # theme-apply generates Matugen.colors alongside the Qt palette.
+      environment.etc."xdg/dolphinrc".text = ''
+        [UiSettings]
+        ColorScheme=Matugen
+      '';
     }
   );
 
@@ -57,7 +64,11 @@
 
         env = {
           QT_QPA_PLATFORMTHEME = "qt6ct";
-          QT_STYLE_OVERRIDE = "kvantum";
+          QT_STYLE_OVERRIDE = "Darkly";
+          QT_PLUGIN_PATH = pkgs.lib.makeSearchPath "lib/qt-6/plugins" [
+            pkgs.kdePackages.qt6ct
+            pkgs.darkly
+          ];
         };
       }
     );

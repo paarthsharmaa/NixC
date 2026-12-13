@@ -4,3 +4,5 @@ hl.monitor({
     position = "auto",
     scale = 1,
 })
+
+return {}

@@ -62,6 +62,13 @@ hl.layer_rule({
     animation = "slide bottom",
 })
 
+-- Quickshell slides the visible bar inside its full-height layer surface.
+hl.layer_rule({
+    name = "quickshell-pill",
+    match = { namespace = "^quickshell:pill$" },
+    no_anim = true,
+})
+
 -- Keep the black screen masks flush with the panel during session changes.
 hl.layer_rule({
     name =

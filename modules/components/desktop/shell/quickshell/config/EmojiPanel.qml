@@ -10,11 +10,13 @@ import "services"
 Scope {
     id: root
 
+    required property ShellScreen targetScreen
     property bool open: false
     property bool catalogReady: false
     property var entries: []
     property string query: ""
     property string prevWindow: ""
+    property var prevWorkspace: null
 
     readonly property var filtered: {
         const q = root.query.trim().toLowerCase()
@@ -46,12 +48,18 @@ Scope {
     onOpenChanged: {
         if (open) {
             root.prevWindow = Hyprland.activeWindow?.address ?? ""
+            root.prevWorkspace = Hyprland.focusedWorkspace
             root.query = ""
             if (!root.catalogReady && !catalogProc.running) catalogProc.running = true
         } else if (root.prevWindow !== "") {
             const addr = root.prevWindow
+            const workspace = root.prevWorkspace
             root.prevWindow = ""
-            Qt.callLater(() => Hyprland.dispatch("focuswindow address:" + addr))
+            root.prevWorkspace = null
+            Qt.callLater(() => {
+                if (Hyprland.focusedWorkspace === workspace)
+                    Hyprland.dispatch("focuswindow address:" + addr)
+            })
         }
     }
 
@@ -61,7 +69,7 @@ Scope {
         PanelWindow {
             id: win
 
-            screen: Quickshell.screens[0]
+            screen: root.targetScreen
             anchors.bottom: true
             implicitWidth: 760 + 2 * shape.fillet
             implicitHeight: 430

@@ -12,6 +12,12 @@ ShellRoot {
 
     ScreenCorners {}
 
+    readonly property ShellScreen focusedScreen: {
+        const name = Hyprland.focusedMonitor?.name
+        return Quickshell.screens.find(screen => screen.name === name)
+            ?? Quickshell.screens[0] ?? null
+    }
+
     property bool   osdVisible: false
     property string osdType: ""
 
@@ -109,8 +115,14 @@ ShellRoot {
     }
 
     // Bottom sheet, separate from the pill (ClipboardPanel.qml).
-    ClipboardPanel { id: clipboardPanel }
-    EmojiPanel { id: emojiPanel }
+    ClipboardPanel {
+        id: clipboardPanel
+        targetScreen: root.focusedScreen
+    }
+    EmojiPanel {
+        id: emojiPanel
+        targetScreen: root.focusedScreen
+    }
 
     IpcHandler {
         target: "island"
@@ -155,13 +167,44 @@ ShellRoot {
         }
     }
 
-    // The top island (notch or pill, see Pill.qml).
-    Pill {
-        screen:     Quickshell.screens[0]
-        panel:      root.panel
-        osdVisible: root.osdVisible && root.panel === ""
-        osdType:    root.osdType
-        onDismiss:  root.panel = ""
-        onRequest:  name => root.toggle(name)
+    // Share notification state and polling across the output delegates.
+    property int  notifCount: 0
+    property bool notifDnd: false
+    Process {
+        id: notifWatch
+        running: true
+        command: ["swaync-client", "-s"]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const s = JSON.parse(line)
+                    root.notifCount = s.count ?? 0
+                    root.notifDnd = s.dnd ?? false
+                } catch (e) {}
+            }
+        }
+        onExited: notifRetry.start()
+    }
+    Timer { id: notifRetry; interval: 3000; onTriggered: notifWatch.running = true }
+
+    Binding { target: SysStats; property: "live"; value: root.panel === "sysinfo" }
+    Binding { target: Network;  property: "live"; value: root.panel === "controlcenter" }
+
+    Variants {
+        model: Quickshell.screens
+        delegate: Pill {
+            id: bar
+            required property ShellScreen modelData
+
+            targetScreen: modelData
+            selected:    targetScreen === root.focusedScreen
+            panel:       selected ? root.panel : ""
+            osdVisible:  selected && root.osdVisible && root.panel === ""
+            osdType:     root.osdType
+            notifCount:  root.notifCount
+            notifDnd:    root.notifDnd
+            onDismiss:   if (bar.selected) root.panel = ""
+            onRequest:   name => { if (bar.selected) root.toggle(name) }
+        }
     }
 }

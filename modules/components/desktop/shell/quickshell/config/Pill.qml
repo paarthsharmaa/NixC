@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
-import Quickshell.Io
 import "panels"
 import "services"
 
@@ -32,24 +31,29 @@ import "services"
 // bounce). The first-login case is handled in shell.qml.
 PanelWindow {
     id: root
-    required property var screen
+    required property ShellScreen targetScreen
+    required property bool selected
 
     property string panel:      ""
     property bool   osdVisible: false
     property string osdType:    ""
+    property int    notifCount: 0
+    property bool   notifDnd:   false
 
     signal dismiss()
     signal request(string name)
 
     readonly property bool notch: Settings.barStyle !== "pill"
 
+    screen: root.targetScreen
+    visible: root.selected || root.reveal > 0
     anchors { top: true; left: true; right: true }
-    implicitHeight: screen?.height ?? 1080
+    implicitHeight: root.targetScreen?.height ?? 1080
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell:pill"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand // must stay static, see header
-    WlrLayershell.exclusiveZone: root.notch ? root.dimMap[""].h : 60
+    WlrLayershell.exclusiveZone: root.selected ? (root.notch ? root.dimMap[""].h : 60) : 0
 
     readonly property var dimMap: ({
         "":               root.notch ? { w: 300, h: 36, r: 18 } : { w: 260, h: 48, r: 24 },
@@ -73,49 +77,37 @@ PanelWindow {
 
     // ── Focus handling (see header) ──────────────────────────────────────
     property string preOpenWindowAddress: ""
+    property var preOpenWorkspace: null
 
     HyprlandFocusGrab {
         windows: [root]
-        active:  root.panel !== ""
+        active:  root.selected && root.panel !== ""
         onActiveChanged: {
             // Captured before the grab takes focus away.
-            if (active) root.preOpenWindowAddress = Hyprland.activeWindow?.address ?? ""
+            if (active) {
+                root.preOpenWindowAddress = Hyprland.activeWindow?.address ?? ""
+                root.preOpenWorkspace = Hyprland.focusedWorkspace
+            }
         }
-        onCleared: root.dismiss()
+        onCleared: if (root.selected) root.dismiss()
     }
 
     // panel goes back to "" via IPC, Escape, or clicking outside; all need it.
     onPanelChanged: {
         if (root.panel === "" && root.preOpenWindowAddress !== "") {
             const addr = root.preOpenWindowAddress
+            const workspace = root.preOpenWorkspace
             root.preOpenWindowAddress = ""
-            Qt.callLater(() => Hyprland.dispatch("focuswindow address:" + addr))
+            root.preOpenWorkspace = null
+            Qt.callLater(() => {
+                if (root.selected && Hyprland.focusedWorkspace === workspace)
+                    Hyprland.dispatch("focuswindow address:" + addr)
+            })
         }
     }
 
     // ── Shared state for the bar contents ────────────────────────────────
     SystemClock { id: clock; precision: SystemClock.Minutes }
-
-    // swaync pushes {"count":N,"dnd":bool,...} on every change.
-    property int  notifCount: 0
-    property bool notifDnd: false
-    Process {
-        id: notifWatch
-        running: true
-        command: ["swaync-client", "-s"]
-        stdout: SplitParser {
-            onRead: line => {
-                try {
-                    const s = JSON.parse(line)
-                    root.notifCount = s.count ?? 0
-                    root.notifDnd = s.dnd ?? false
-                } catch (e) {}
-            }
-        }
-        // swaync restarted or wasn't up yet: try again shortly.
-        onExited: notifRetry.start()
-    }
-    Timer { id: notifRetry; interval: 3000; onTriggered: notifWatch.running = true }
 
     readonly property var activeApp: ToplevelManager.activeToplevel
     readonly property var activeEntry: activeApp ? DesktopEntries.heuristicLookup(activeApp.appId) : null
@@ -140,11 +132,23 @@ PanelWindow {
         (root.notch && Settings.notchColor === "black") ? "#000000" : Colors.background
 
     readonly property bool isFullscreen:
-        Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
+        Hyprland.monitorFor(root.targetScreen)?.activeWorkspace?.hasFullscreen ?? false
+
+    // Keep each layer surface tied to its output. Animate the visible body
+    // within that surface so the slide distance matches the bar or popup.
+    property bool ready: false
+    property real reveal: root.ready && root.selected ? 1 : 0
+    Behavior on reveal {
+        NumberAnimation { duration: Settings.motion; easing.type: Easing.InOutCubic }
+    }
+    Component.onCompleted: Qt.callLater(() => { root.ready = true })
 
     Item {
         id: visual
-        anchors.fill: parent
+        width: parent.width
+        height: parent.height
+        y: (root.reveal - 1) * (root.bodyH + root.topGap + 4)
+        enabled: root.selected
         opacity: root.isFullscreen ? 0.0 : 1.0
         Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
@@ -440,7 +444,7 @@ PanelWindow {
             Loader {
                 anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
                 width: root.dimMap.wallpaper.w; height: root.dimMap.wallpaper.h
-                active: true
+                active: root.visible
                 opacity: root.panel === "wallpaper" ? 1.0 : 0.0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -452,10 +456,10 @@ PanelWindow {
         }
     }
 
-    Region { id: bodyMask; item: body }
-    mask: bodyMask
-
-    // Services only poll while something on screen reads them.
-    Binding { target: SysStats; property: "live"; value: root.panel === "sysinfo" }
-    Binding { target: Network;  property: "live"; value: root.panel === "controlcenter" }
+    mask: Region {
+        x: Math.floor(body.x)
+        y: Math.max(0, Math.floor(visual.y + body.y))
+        width: root.selected ? Math.ceil(body.width) : 0
+        height: Math.max(0, Math.ceil(visual.y + body.y + body.height) - y)
+    }
 }
