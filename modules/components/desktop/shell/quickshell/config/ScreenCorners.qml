@@ -9,8 +9,8 @@ Scope {
     readonly property int cornerRadius: 20
 
     Variants {
-        // Only round laptop panels. External monitors keep their own shape.
-        model: Quickshell.screens.filter(screen => screen.name.startsWith("eDP"))
+        // One set per active output, independent of focus.
+        model: Quickshell.screens
 
         delegate: Scope {
             id: output
