@@ -1,11 +1,35 @@
 {...}: {
-  flake.nixosModules.yogaConfiguration = {...}: {
+  flake.nixosModules.yogaConfiguration = {
+    config,
+    lib,
+    ...
+  }: {
     networking.hostName = "yoga";
     system.stateVersion = "26.05";
 
-    # Verify enrollment on the 06cb:00be reader before adding fingerprint authentication.
+    # Keep fingerprint authentication scoped to the lock screen and greeter.
     services.synaptics-tudor-fingerprint.enable = true;
     services.fprintd.enablePam = false;
+    nixc.hyprlock.fingerprint = true;
+
+    security.pam.services = {
+      # SDDM normally uses login for all four PAM stacks. Give it its own
+      # auth stack while keeping login's account, password, and session checks.
+      sddm.rules.auth.login.modulePath = lib.mkForce "sddm-local-auth";
+      sddm-local-auth = {
+        allowNullPassword = false;
+        fprintAuth = true;
+        # A correct password should succeed immediately. An empty or
+        # incorrect one gives the user one short chance to scan a finger.
+        rules.auth.fprintd = {
+          order = config.security.pam.services.sddm-local-auth.rules.auth.unix.order + 10;
+          settings = {
+            "max-tries" = 1;
+            timeout = 10;
+          };
+        };
+      };
+    };
 
     # Limine is signed with the sbctl keys enrolled in this machine's firmware
     # (2026-11-05) and its config is hash-locked (docs/roadmap-hardening.md,

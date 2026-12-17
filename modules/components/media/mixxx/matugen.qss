@@ -1,0 +1,21 @@
+
+/* Theme the library selection and focus while preserving Deere's deck colors. */
+WLibraryTextBrowser,
+WTrackTableView,
+WLibrarySidebar {
+  selection-background-color: {{colors.primary.default.hex}};
+  selection-color: {{colors.on_primary.default.hex}};
+}
+
+WTrackTableView::item:selected,
+WLibrarySidebar::item:selected,
+#LibraryBPMButton::item:selected,
+#LibraryPlayedCheckbox::item:selected {
+  background-color: {{colors.primary.default.hex}};
+}
+
+WTrackTableView:focus,
+WLibrarySidebar:focus,
+WLibraryTextBrowser:focus {
+  border-color: {{colors.outline.default.hex}};
+}

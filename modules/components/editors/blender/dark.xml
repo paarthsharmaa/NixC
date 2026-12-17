@@ -1,0 +1,9 @@
+    <user_interface>
+      <ThemeUserInterface
+        panel_header="{{colors.surface_container_high.default.hex}}ff"
+        panel_back="{{colors.surface_container.default.hex}}ff"
+        panel_title="{{colors.on_surface.default.hex}}ff"
+        panel_text="{{colors.on_surface.default.hex}}ff"
+        widget_text_cursor="{{colors.primary.default.hex}}"
+        />
+    </user_interface>

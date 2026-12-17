@@ -1,0 +1,28 @@
+@OBSThemeMeta {
+    name: 'NixC Matugen';
+    id: 'org.nixc.Yami.Matugen';
+    extends: 'com.obsproject.Yami';
+    dark: '<* if {{ is_dark_mode }} *>true<* else *>false<* endif *>';
+}
+
+@OBSThemeVars {
+<* if {{ is_dark_mode }} *><* else *>
+@YAMI_LIGHT_VARIABLES@
+<* endif *>
+    --bg_window: {{colors.surface.default.hex}};
+    --bg_base: {{colors.surface_container.default.hex}};
+    --bg_preview: #202124;
+    --text: {{colors.on_surface.default.hex}};
+    --text_light: var(--text);
+    --text_inactive: var(--text);
+    --text_muted: {{colors.on_surface_variant.default.hex}};
+    --primary: {{colors.primary_container.default.hex}};
+    --primary_light: {{colors.secondary_container.default.hex}};
+    --highlight_color: {{colors.primary.default.hex}};
+    --palette_highlight: {{colors.primary.default.hex}};
+    --palette_highlightedText: {{colors.on_primary.default.hex}};
+}
+
+<* if {{ is_dark_mode }} *><* else *>
+@YAMI_LIGHT_RULES@
+<* endif *>

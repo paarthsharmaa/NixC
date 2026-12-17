@@ -11,6 +11,7 @@
       fzf
       lazydocker
       lazygit
+      playwright
       rom
       rg
       wlctl

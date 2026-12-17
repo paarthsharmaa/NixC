@@ -4,7 +4,11 @@
       self',
       pkgs,
       ...
-    }: {lib, ...}: let
+    }: {
+      config,
+      lib,
+      ...
+    }: let
       # Shell settings defaults (the declarative baseline). The shell reads
       # them from defaults.json and layers runtime overrides on top from
       # ~/.local/state/nixc/shell.json (see config/services/Settings.qml),
@@ -89,7 +93,7 @@
 
           # Commands directly used by QML.
           self'.packages.awww
-          self'.packages.theme-apply
+          (config.nixc.matugen.themeApply or self'.packages.theme-apply)
           self'.packages.swaync
           self'.packages.clipboard-helper
           pkgs.wl-clipboard

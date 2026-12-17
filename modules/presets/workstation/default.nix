@@ -5,6 +5,7 @@
       development
       qol
       ai
+      contentCreation
 
       kitty
       vscodium

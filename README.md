@@ -21,7 +21,7 @@ My NixOS flake: **dendritic**, **homeless**, built on flake-parts.
 ```
 modules/
 ├── machines/    # yoga, legion, lazarus: preset + configuration + hardware
-├── presets/     # workstation, development, qol, ai, server
+├── presets/     # workstation, content-creation, development, qol, ai, server
 ├── system/      # core, desktop, limine (Secure Boot), audio, network, ...
 ├── server/      # forgejo, headscale, adguard, syncthing, uptime-kuma, restic
 └── components/  # one module per program (desktop, editors, terminal, theme, ...)
@@ -68,3 +68,5 @@ sudo nixos-rebuild switch --flake .#<host>   # yoga | legion | lazarus
 Click the top notch to expand it. Scroll over the workspace dots to switch workspaces. Volume, brightness and media shortcuts work even when locked, including the dedicated keys where available.
 
 See [XCompose](docs/xcompose.md) for custom sequences and private entries encrypted with age.
+
+See [Content creation](docs/content-creation.md) for selecting wallpaper themes in the creative apps on Yoga and Legion.
