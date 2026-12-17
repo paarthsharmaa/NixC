@@ -6,6 +6,7 @@
       qol
       ai
       contentCreation
+      serverTools
 
       kitty
       vscodium

@@ -22,7 +22,9 @@
   );
 
   perSystem = {pkgs, ...}: {
-    packages.ardour = pkgs.ardour;
+    packages.ardour = pkgs.ardour.overrideAttrs (previous: {
+      patches = (previous.patches or []) ++ [./session-superclock.patch];
+    });
 
     packages.ardour-matugen-template = pkgs.runCommand "ardour-matugen.colors" {
       stockThemes = "${pkgs.ardour}/share/ardour${pkgs.lib.versions.major pkgs.ardour.version}/themes";

@@ -1,5 +1,7 @@
-{...}: {
-  flake.nixosModules.tailscale = {pkgs, ...}: {
+{self, ...}: {
+  flake.nixosModules.tailscale = {
+    imports = [self.nixosModules.tailscalePackage];
+
     services.tailscale = {
       enable = true;
 
@@ -12,9 +14,5 @@
         "--accept-dns=false"
       ];
     };
-
-    environment.systemPackages = [
-      pkgs.tailscale
-    ];
   };
 }

@@ -11,7 +11,7 @@ imports, see [Neovim with project environments](neovim.md). Launch Neovim from
 From the NixC checkout on Yoga:
 
 ```sh
-git add modules/components/terminal/devenv/default.nix
+git add modules/components/devenv/default.nix
 sudo nixos-rebuild switch --flake .#yoga
 exec zsh
 ```

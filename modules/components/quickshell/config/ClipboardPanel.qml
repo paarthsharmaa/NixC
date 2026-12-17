@@ -10,7 +10,7 @@ import "services"
 // history on the left, preview on the right. Same colors/shapes as the
 // top island (NotchShape mirrored onto the bottom edge, color0 cards).
 //
-// Data comes from `clipboard-helper` (modules/components/desktop/services/
+// Data comes from `clipboard-helper` (modules/components/
 // clipboard): cliphist for the history, plus rendered previews for images,
 // PDFs, office files and videos.
 //

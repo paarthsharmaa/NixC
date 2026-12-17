@@ -1,5 +1,7 @@
-{...}: {
-  flake.nixosModules.headscale = {pkgs, ...}: {
+{self, ...}: {
+  flake.nixosModules.headscale = {
+    imports = [self.nixosModules.headscalePackage];
+
     services.headscale = {
       enable = true;
 
@@ -32,10 +34,6 @@
         };
       };
     };
-
-    environment.systemPackages = [
-      pkgs.headscale
-    ];
 
     networking.firewall.allowedTCPPorts = [
       8080 # headscale control plane

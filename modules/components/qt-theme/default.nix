@@ -1,5 +1,5 @@
 # Look of GTK and Qt apps: widget style, icons and cursor.
-# Colors come from matugen at runtime (see theme/matugen): theme-apply writes
+# Colors come from matugen at runtime (see components/matugen): theme-apply writes
 # qt6ct/qt5ct palettes, kdeglobals and gtk.css into ~/.config.
 {moduleWithSystem, ...}: {
   flake.nixosModules.qtTheme = moduleWithSystem (

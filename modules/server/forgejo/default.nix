@@ -1,5 +1,7 @@
-{...}: {
-  flake.nixosModules.forgejo = {pkgs, ...}: {
+{self, ...}: {
+  flake.nixosModules.forgejo = {
+    imports = [self.nixosModules.forgejoPackage];
+
     services.forgejo = {
       enable = true;
 
@@ -36,10 +38,6 @@
         other.SHOW_FOOTER_VERSION = true;
       };
     };
-
-    environment.systemPackages = [
-      pkgs.forgejo
-    ];
 
     services.openssh.enable = true;
 

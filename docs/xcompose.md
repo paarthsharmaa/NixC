@@ -4,7 +4,7 @@ Tap **Right Ctrl**, then type the sequence. For example, tap Right Ctrl, apostro
 
 ## Add a public sequence
 
-Edit [XCompose](../modules/components/desktop/input/xcompose/XCompose) and keep `include "%L"` first so the standard sequences still work.
+Edit [XCompose](../modules/components/xcompose/XCompose) and keep `include "%L"` first so the standard sequences still work.
 
 ```text
 <Multi_key> <z> <z> : "custom text"

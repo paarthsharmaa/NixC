@@ -24,7 +24,7 @@ modules/
 ├── presets/     # workstation, content-creation, development, qol, ai, server
 ├── system/      # core, desktop, limine (Secure Boot), audio, network, ...
 ├── server/      # forgejo, headscale, adguard, syncthing, uptime-kuma, restic
-└── components/  # one module per program (desktop, editors, terminal, theme, ...)
+└── components/  # one flat directory per app or feature
 ```
 
 Desktop: Hyprland (Lua config) under UWSM, a Quickshell shell (top notch, launcher, control center, wallpaper picker, clipboard sheet), swaync, matugen theming, and a themed Limine boot menu with Secure Boot.

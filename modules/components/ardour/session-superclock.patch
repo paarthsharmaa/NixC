@@ -1,0 +1,39 @@
+--- a/libs/temporal/enums.cc
++++ b/libs/temporal/enums.cc
+@@ -28,6 +28,7 @@
+ using namespace std;
+ 
+ static bool libtemporal_initialized = false;
++static constexpr superclock_t default_superclocks_per_second = 282240000; /* 2^10 * 3^2 * 5^4 * 7^2 */
+ 
+ void
+ setup_libtemporal_enums ()
+@@ -70,6 +71,8 @@
+ 	if (!libtemporal_initialized) {
+ 		setup_libtemporal_enums ();
+ 
++		/* The editor can convert positions before the first session resets the clock. */
++		set_superclock_ticks_per_second (default_superclocks_per_second);
+ 		TempoMap::init ();
+ 
+ 		libtemporal_initialized = true;
+@@ -78,7 +81,7 @@
+ 
+ void Temporal::reset ()
+ {
+-	set_superclock_ticks_per_second (282240000);  /* 2^10 * 3^2 * 5^4 * 7^2 */
++	set_superclock_ticks_per_second (default_superclocks_per_second);
+ 
+ 	(void) TempoMap::write_copy(); /* we are going to throw away the return value and replace the map entirely */
+ 	TempoMap::WritableSharedPtr new_map (new TempoMap (Tempo (120, 4), Meter (4, 4)));
+--- a/libs/temporal/tempo.cc
++++ b/libs/temporal/tempo.cc
+@@ -3914,7 +3914,7 @@
+ 	 * and affects a lot more than just the tempo map
+ 	 */
+ 	superclock_t sc;
+-	if (node.get_property (X_("superclocks-per-second"), sc)) {
++	if (node.get_property (X_("superclocks-per-second"), sc) && sc > 0) {
+ 		set_superclock_ticks_per_second (sc);
+ 	}
+ 
